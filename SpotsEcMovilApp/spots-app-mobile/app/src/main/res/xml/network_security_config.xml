@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Reemplaza el usesCleartextTraffic="true" global (que permitía HTTP sin cifrar hacia
+    CUALQUIER host) por una excepción acotada a los hosts concretos que sabemos que no
+    tienen TLS: el emulador contra Docker local, y la IP pública del EC2 mientras no haya
+    dominio/ALB con HTTPS (Fase de despliegue, docs/arquitectura-nube.md).
+
+    IMPORTANTE: reemplaza "REPLACE_WITH_EC2_PUBLIC_IP" por la IP pública real de tu instancia
+    EC2 antes de generar el build de release (y actualiza BASE_URL en app/build.gradle.kts).
+    Cuando el proyecto tenga dominio + HTTPS detrás de un ALB, borra el domain-config de la
+    IP y deja que el resto del tráfico use HTTPS por defecto (comportamiento estándar de Android).
+-->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <!-- Emulador Android -> localhost de la máquina host (docker-compose, Fase 8) -->
+        <domain includeSubdomains="false">10.0.2.2</domain>
+        <!-- IP pública de la instancia EC2 (Computación en la Nube) -->
+        <domain includeSubdomains="false">52.204.103.205</domain>
+    </domain-config>
+</network-security-config>
