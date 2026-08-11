@@ -1,0 +1,4 @@
+<resources>
+    <!-- Tema base minimo: la UI real se controla desde Compose (ui/theme/Theme.kt) -->
+    <style name="Theme.SpotsApp" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>
