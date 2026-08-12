@@ -78,6 +78,7 @@ class SpotServiceTest {
     @Test
     fun `create lanza ResourceNotFoundException si la categoria no existe`() {
         every { categoryRepository.findById(99L) } returns Optional.empty()
+        every { spotRepository.findByOwnerUsernameAndStatusIn("ricardo", listOf(SpotStatus.PENDING, SpotStatus.APPROVED)) } returns emptyList()
 
         val request = com.spotsapp.dto.spot.SpotCreateRequest(
             name = "Spot", description = "desc", latitude = 0.0, longitude = 0.0,
