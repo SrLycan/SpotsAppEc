@@ -14,6 +14,7 @@ import io.mockk.every
 import io.mockk.mockk
 import software.amazon.awssdk.services.s3.presigner.S3Presigner
 import software.amazon.awssdk.services.s3.presigner.model.PresignedPutObjectRequest
+import software.amazon.awssdk.services.s3.presigner.model.PutObjectPresignRequest
 import java.net.URI
 import java.util.Optional
 import kotlin.test.Test
@@ -44,7 +45,7 @@ class MediaServiceTest {
 
         val presigned = mockk<PresignedPutObjectRequest>()
         every { presigned.url() } returns URI.create("https://spots-app-dev.s3.us-east-1.amazonaws.com/spots/10/foto.jpg").toURL()
-        every { s3Presigner.presignPutObject(any()) } returns presigned
+        every { s3Presigner.presignPutObject(any<PutObjectPresignRequest>()) } returns presigned
 
         val request = MediaPresignRequest(fileName = "foto.jpg", contentType = "image/jpeg", type = MediaType.IMAGE)
         val response = service.presign(10L, request, "ricardo")

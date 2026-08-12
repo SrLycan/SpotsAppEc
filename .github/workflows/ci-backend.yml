@@ -1,0 +1,57 @@
+name: CI Backend
+
+on:
+  pull_request:
+    branches: [ main, develop ]
+    paths:
+      - 'SpotsEcBackEnd/**'
+      - '.github/workflows/ci-backend.yml'
+  push:
+    branches: [ main, develop ]
+    paths:
+      - 'SpotsEcBackEnd/**'
+      - '.github/workflows/ci-backend.yml'
+
+concurrency:
+  group: ci-backend-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build y test (${{ matrix.module }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - module: spotsapp
+            gradle-version: '9.5.1'
+          - module: users
+            gradle-version: '9.4.1'
+    steps:
+      - name: Clonar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Configurar Gradle (con caché)
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: ${{ matrix.gradle-version }}
+
+      - name: Compilar y ejecutar tests
+        working-directory: SpotsEcBackEnd/ae_2026_01_vela_sarango_nrc_1473/${{ matrix.module }}
+        run: chmod +x gradlew && ./gradlew build --no-daemon --stacktrace
+
+      - name: Subir reportes de tests
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report-${{ matrix.module }}
+          path: SpotsEcBackEnd/ae_2026_01_vela_sarango_nrc_1473/${{ matrix.module }}/build/reports/tests/**
+          if-no-files-found: ignore
