@@ -55,6 +55,6 @@ class ReviewServiceTest {
         val review = Review(id = 1L, spot = spot(SpotStatus.APPROVED), username = "ricardo", rating = 5)
         every { reviewRepository.findById(1L) } returns Optional.of(review)
 
-        assertFailsWith<ForbiddenOperationException> { service.delete(1L, "otro-usuario") }
+        assertFailsWith<ForbiddenOperationException> { service.delete(1L, "otro-usuario", isAdmin = false) }
     }
 }
